@@ -5,15 +5,39 @@
 #include <sys/socket.h>
 #include <netinet/in.h>
 
+#include <unistd.h>  
+#include <stdlib.h>   
+
+
 void error(char *msg)
 {
     perror(msg);
     exit(1);
 }
 
+// Handles messages
+void dostuff(int sockfd)
+{
+    char buffer[256];
+    int n;
+
+    bzero(buffer, 256);
+    n = read(sockfd, buffer, 255);
+    if (n < 0)
+        error("ERROR reading from socket");
+
+    printf("Here is the message: %s\n", buffer);
+
+    n = write(sockfd, "I got your message", 18);
+    if (n < 0)
+        error("ERROR writing to socket");
+}
+
+
 int main(int argc, char *argv[])
 {
      int sockfd, newsockfd, portno, clilen;
+     int pid;
      char buffer[256];
      struct sockaddr_in serv_addr, cli_addr;
      int n;
@@ -34,14 +58,26 @@ int main(int argc, char *argv[])
               error("ERROR on binding");
      listen(sockfd,5);
      clilen = sizeof(cli_addr);
-     newsockfd = accept(sockfd, (struct sockaddr *) &cli_addr, &clilen);
-     if (newsockfd < 0) 
-          error("ERROR on accept");
-     bzero(buffer,256);
-     n = read(newsockfd,buffer,255);
-     if (n < 0) error("ERROR reading from socket");
-     printf("Here is the message: %s\n",buffer);
-     n = write(newsockfd,"I got your message",18);
-     if (n < 0) error("ERROR writing to socket");
+
+    // New code to handle multiple connections
+    while (1)
+    {
+    newsockfd = accept(sockfd,
+    (struct sockaddr *) &cli_addr, &clilen);
+    if (newsockfd < 0)
+    error("ERROR on accept");
+    pid = fork();
+    if (pid < 0)
+    error("ERROR on fork");
+    if (pid == 0)
+    {
+    close(sockfd);
+    dostuff(newsockfd);
+    exit(0);
+    }
+    else
+    close(newsockfd);
+ } /* end of while */
      return 0; 
 }
+
