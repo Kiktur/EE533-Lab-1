@@ -5,7 +5,6 @@
 #include <sys/socket.h>
 #include <netinet/in.h>
 
-// test includes
 #include <unistd.h>  
 #include <stdlib.h>   
 
@@ -16,6 +15,7 @@ void error(char *msg)
     exit(1);
 }
 
+// Handles messages
 void dostuff(int sockfd)
 {
     char buffer[256];
@@ -59,20 +59,7 @@ int main(int argc, char *argv[])
      listen(sockfd,5);
      clilen = sizeof(cli_addr);
 
-     // handles one client
-    //  newsockfd = accept(sockfd, (struct sockaddr *) &cli_addr, &clilen);
-    //  if (newsockfd < 0) 
-    //       error("ERROR on accept");
-    //  bzero(buffer,256);
-    //  n = read(newsockfd,buffer,255);
-    //  if (n < 0) error("ERROR reading from socket");
-    //  printf("Here is the message: %s\n",buffer);
-    //  n = write(newsockfd,"I got your message",18);
-    //  if (n < 0) error("ERROR writing to socket");
-
-
-
-    // test section
+    // New code to handle multiple connections
     while (1)
     {
     newsockfd = accept(sockfd,
